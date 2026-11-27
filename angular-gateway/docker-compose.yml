@@ -1,0 +1,28 @@
+# Web console, to run next to the gateway and the administration API:
+#
+#   1. In ../sbj-gateway:        docker compose up --build -d      (MySQL, Redis and the gateway)
+#   2. In ../sbj-admin-gateway:  docker compose up --build -d      (administration API)
+#      In ../sbj-gateway-security: docker compose up --build -d      (authorization server, OAuth clients)
+#   3. In this folder:           docker compose up --build -d      (this service)
+#
+# Then open http://localhost:4200 and sign in with the administrator of the administration API.
+# It joins the network created by the gateway compose project (sbj-gateway_default) and nginx
+# proxies /api/ to the container "sbj-admin-gateway".
+services:
+
+  angular-gateway:
+    build: .
+    image: angular-gateway:1.0.0
+    container_name: angular-gateway
+    ports:
+      - "4200:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/ >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  default:
+    name: sbj-gateway_default
+    external: true

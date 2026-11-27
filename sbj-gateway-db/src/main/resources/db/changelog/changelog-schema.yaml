@@ -1,0 +1,262 @@
+# Changes that create the tables (context schema, applied by default).
+# Each change runs the script of schema/ and, to undo it, the script of rollback/schema/
+# with the same name. Never edit an applied change: add a script and a change at the end.
+databaseChangeLog:
+  # The name Liquibase records for the changes of this file. It is fixed so that the Docker run (/liquibase/changelog)
+  # and the Maven run (db/changelog) see the SAME changes: otherwise each one would apply them again.
+  - logicalFilePath: changelog/changelog-schema.yaml
+
+  - changeSet:
+      id: gateway-001-route
+      author: sbj-gateway
+      context: schema
+      dbms: mysql
+      comment: "Routes loaded by the gateway (one route per project/service)"
+      changes:
+        - sqlFile:
+            path: schema/gateway/001-route.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+      rollback:
+        - sqlFile:
+            path: rollback/schema/gateway/001-route.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+
+  - changeSet:
+      id: gateway-002-route-endpoint
+      author: sbj-gateway
+      context: schema
+      dbms: mysql
+      comment: "Endpoints of a route: paths relative to the route prefix, methods and an optional own policy"
+      changes:
+        - sqlFile:
+            path: schema/gateway/002-route-endpoint.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+      rollback:
+        - sqlFile:
+            path: rollback/schema/gateway/002-route-endpoint.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+
+  - changeSet:
+      id: gateway-003-rate-limit
+      author: sbj-gateway
+      context: schema
+      dbms: mysql
+      comment: "Rate limit and quotas of each route (token bucket)"
+      changes:
+        - sqlFile:
+            path: schema/gateway/003-rate-limit.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+      rollback:
+        - sqlFile:
+            path: rollback/schema/gateway/003-rate-limit.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+
+  - changeSet:
+      id: gateway-004-cors-rule
+      author: sbj-gateway
+      context: schema
+      dbms: mysql
+      comment: "CORS policy of a route, or of every route when route_name is NULL (one rule per scope)"
+      changes:
+        - sqlFile:
+            path: schema/gateway/004-cors-rule.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+      rollback:
+        - sqlFile:
+            path: rollback/schema/gateway/004-cors-rule.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+
+  - changeSet:
+      id: gateway-005-audit-log
+      author: sbj-gateway
+      context: schema
+      dbms: mysql
+      comment: "Who changed what through the administration API (the data of the requests is never stored)"
+      changes:
+        - sqlFile:
+            path: schema/gateway/005-audit-log.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+      rollback:
+        - sqlFile:
+            path: rollback/schema/gateway/005-audit-log.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+
+  - changeSet:
+      id: gateway-006-route-security
+      author: sbj-gateway
+      context: schema
+      dbms: mysql
+      comment: "Authentication required by each route and the key used to verify its JWTs"
+      changes:
+        - sqlFile:
+            path: schema/gateway/006-route-security.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+      rollback:
+        - sqlFile:
+            path: rollback/schema/gateway/006-route-security.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+
+  - changeSet:
+      id: gateway-007-api-key
+      author: sbj-gateway
+      context: schema
+      dbms: mysql
+      comment: "API keys allowed on each route (only the SHA-256 hash is stored)"
+      changes:
+        - sqlFile:
+            path: schema/gateway/007-api-key.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+      rollback:
+        - sqlFile:
+            path: rollback/schema/gateway/007-api-key.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+
+  - changeSet:
+      id: gateway-008-ip-range-rule
+      author: sbj-gateway
+      context: schema
+      dbms: mysql
+      comment: "IP rules (CIDR allow/deny); a NULL route_name applies to every route and DENY always wins"
+      changes:
+        - sqlFile:
+            path: schema/gateway/008-ip-range-rule.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+      rollback:
+        - sqlFile:
+            path: rollback/schema/gateway/008-ip-range-rule.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+
+  - changeSet:
+      id: gateway-009-required-header
+      author: sbj-gateway
+      context: schema
+      dbms: mysql
+      comment: "Headers every request must carry; a NULL route_name applies to every route"
+      changes:
+        - sqlFile:
+            path: schema/gateway/009-required-header.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+      rollback:
+        - sqlFile:
+            path: rollback/schema/gateway/009-required-header.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+
+  - changeSet:
+      id: gateway-010-route-target-prefix
+      author: sbj-gateway
+      context: schema
+      dbms: mysql
+      comment: "Path that a route adds in front of what it forwards"
+      changes:
+        - sqlFile:
+            path: schema/gateway/010-route-target-prefix.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+      rollback:
+        - sqlFile:
+            path: rollback/schema/gateway/010-route-target-prefix.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+
+  - changeSet:
+      id: security-001-security-client
+      author: sbj-gateway
+      context: schema
+      dbms: mysql
+      comment: "OAuth2 clients (client_credentials) of the security server"
+      changes:
+        - sqlFile:
+            path: schema/security/001-security-client.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+      rollback:
+        - sqlFile:
+            path: rollback/schema/security/001-security-client.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+
+  - changeSet:
+      id: security-002-security-client-route
+      author: sbj-gateway
+      context: schema
+      dbms: mysql
+      comment: "Routes each OAuth2 client may use"
+      changes:
+        - sqlFile:
+            path: schema/security/002-security-client-route.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+      rollback:
+        - sqlFile:
+            path: rollback/schema/security/002-security-client-route.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+
+  - changeSet:
+      id: security-003-security-signing-key
+      author: sbj-gateway
+      context: schema
+      dbms: mysql
+      comment: "RSA key pair that signs the access tokens (the private key is stored encrypted)"
+      changes:
+        - sqlFile:
+            path: schema/security/003-security-signing-key.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+      rollback:
+        - sqlFile:
+            path: rollback/schema/security/003-security-signing-key.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+
+  - changeSet:
+      id: security-004-security-client-api-key
+      author: sbj-gateway
+      context: schema
+      dbms: mysql
+      comment: "Which OAuth2 client generated each API key (the shared api_key table has no owner column)"
+      changes:
+        - sqlFile:
+            path: schema/security/004-security-client-api-key.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+      rollback:
+        - sqlFile:
+            path: rollback/schema/security/004-security-client-api-key.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+
+  - changeSet:
+      id: admin-001-admin-user
+      author: sbj-gateway
+      context: schema
+      dbms: mysql
+      comment: "Users of the web console (administration API and security server)"
+      changes:
+        - sqlFile:
+            path: schema/admin/001-admin-user.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+      rollback:
+        - sqlFile:
+            path: rollback/schema/admin/001-admin-user.sql
+            relativeToChangelogFile: true
+            splitStatements: true

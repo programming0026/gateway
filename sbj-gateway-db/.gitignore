@@ -1,0 +1,86 @@
+# ---------------------------------------------------------------------------
+# Root .gitignore of the gateway platform. Each project keeps its own too: this one
+# covers the whole folder (sbj-gateway, sbj-admin-gateway, sbj-gateway-security,
+# sbj-gateway-db and angular-gateway).
+# ---------------------------------------------------------------------------
+
+# --- Secrets and local settings: never commit them -------------------------
+# Docker compose reads these to override the development defaults
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+# The public key of the security server is fetched from its API, not stored
+!**/src/test/resources/**/*.pem
+
+# --- Java / Maven ----------------------------------------------------------
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+HELP.md
+*.class
+*.log
+hs_err_pid*
+dependency-reduced-pom.xml
+
+# --- Node / Angular --------------------------------------------------------
+node_modules/
+/angular-gateway/dist/
+/angular-gateway/out-tsc/
+/angular-gateway/.angular/
+/angular-gateway/coverage/
+/angular-gateway/tmp/
+npm-debug.log*
+yarn-error.log*
+.sass-cache/
+testem.log
+__screenshots__/
+
+# --- IDEs ------------------------------------------------------------------
+# NetBeans
+nbproject/private/
+**/nbproject/private/
+nbbuild/
+nbdist/
+# IntelliJ
+.idea/
+*.iws
+*.iml
+*.ipr
+# Eclipse / STS
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache
+# VS Code (the shared settings are kept)
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.history/
+
+# --- Claude Code: local settings (CLAUDE.md files are documentation and are kept)
+.claude/settings.local.json
+.claude/scratch/
+
+# --- Operating system ------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Temporary files of tests and screenshots ------------------------------
+playwright-report/
+test-results/
+*.tmp
+*.bak
+*.swp
+
+start-all.sh

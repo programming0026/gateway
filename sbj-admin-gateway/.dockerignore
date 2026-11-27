@@ -1,0 +1,10 @@
+target/
+.idea/
+.git/
+.gitignore
+.project
+.vscode/
+nbproject/
+*.iml
+*.md
+docker-compose*.yml

@@ -1,0 +1,11 @@
+# Master changelog of the gateway platform database.
+#
+# Two kinds of changes, kept apart and selected with Liquibase contexts:
+#   changelog-schema.yaml  creates the tables  (scripts in schema/,  context "schema", the default)
+#   changelog-data.yaml    inserts rows        (scripts in data/,    context "sample", development only)
+# Every change also has its undo script in rollback/ (same relative path).
+#
+# The tables go first: the data needs them.
+databaseChangeLog:
+  - include: { file: changelog-schema.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog-data.yaml, relativeToChangelogFile: true }

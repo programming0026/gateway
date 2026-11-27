@@ -1,0 +1,37 @@
+# Administration API, to run next to the sbj-gateway stack:
+#
+#   1. In ../sbj-gateway:        docker compose up --build -d      (MySQL, Redis and the gateway)
+#   2. In this folder:           docker compose up --build -d      (this service)
+#
+# It joins the network created by the gateway compose project (sbj-gateway_default), so it
+# reaches MySQL as "mysql" and the gateway management port as "sbj-gateway:8081".
+# The passwords come from the .env file of the root folder (see .env.example): there are no defaults here.
+# Run it with: docker compose --env-file ../.env up -d   (or use ../start-all.sh)
+services:
+
+  sbj-admin-gateway:
+    build: .
+    image: sbj-admin-gateway:1.0.0
+    container_name: sbj-admin-gateway
+    environment:
+      MYSQL_SERVER: mysql
+      MYSQL_PORT: 3306
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in the .env file of the root folder (copy .env.example)}
+      ADMIN_USER: ${ADMIN_USER:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in the .env file of the root folder (copy .env.example)}
+      GATEWAY_REFRESH_URL: http://sbj-gateway:8081/actuator/gateway/refresh
+      # Development: the OpenAPI import may download documents from the other containers (private addresses)
+      ADMIN_OPENAPI_ALLOW_PRIVATE_HOSTS: ${ADMIN_OPENAPI_ALLOW_PRIVATE_HOSTS:-true}
+    ports:
+      - "9090:9090"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:9090/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+
+networks:
+  default:
+    name: sbj-gateway_default
+    external: true

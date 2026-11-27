@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.juniverse</groupId>
+    <artifactId>sbj-gateway-db</artifactId>
+    <version>1.0.0</version>
+    <packaging>pom</packaging>
+    <name>sbj-gateway-db</name>
+    <description>Database scripts (Liquibase) of the gateway platform</description>
+
+    <properties>
+        <liquibase.version>4.31.1</liquibase.version>
+        <mysql.version>9.1.0</mysql.version>
+        <!-- Where the database is (override with -D on the command line). The password is NOT in this file: it comes
+             from the environment variable MYSQL_ROOT_PASSWORD (the one of the .env of the root folder) or from
+             -Ddb.password=... -->
+        <db.url>jdbc:mysql://localhost:3306/gateway-db</db.url>
+        <db.username>root</db.username>
+        <db.password>${env.MYSQL_ROOT_PASSWORD}</db.password>
+        <!-- "schema" = only the tables; "schema,sample" also loads the development data -->
+        <db.contexts>schema</db.contexts>
+    </properties>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.liquibase</groupId>
+                <artifactId>liquibase-maven-plugin</artifactId>
+                <version>${liquibase.version}</version>
+                <configuration>
+                    <searchPath>${project.basedir}/src/main/resources</searchPath>
+                    <changeLogFile>db/changelog/db.changelog-master.yaml</changeLogFile>
+                    <url>${db.url}</url>
+                    <username>${db.username}</username>
+                    <password>${db.password}</password>
+                    <contexts>${db.contexts}</contexts>
+                    <promptOnNonLocalDatabase>false</promptOnNonLocalDatabase>
+                </configuration>
+                <dependencies>
+                    <dependency>
+                        <groupId>com.mysql</groupId>
+                        <artifactId>mysql-connector-j</artifactId>
+                        <version>${mysql.version}</version>
+                    </dependency>
+                </dependencies>
+            </plugin>
+        </plugins>
+    </build>
+</project>

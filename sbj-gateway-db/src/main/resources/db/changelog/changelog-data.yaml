@@ -1,0 +1,109 @@
+# Changes that insert data (context sample: development only, applied only when asked).
+# Each change runs the script of data/ and, to undo it, the script of rollback/data/
+# with the same name. Never edit an applied change: add a script and a change at the end.
+databaseChangeLog:
+  # The name Liquibase records for the changes of this file. It is fixed so that the Docker run (/liquibase/changelog)
+  # and the Maven run (db/changelog) see the SAME changes: otherwise each one would apply them again.
+  - logicalFilePath: changelog/changelog-data.yaml
+
+  - changeSet:
+      id: data-001-sample-route
+      author: sbj-gateway
+      context: sample
+      dbms: mysql
+      comment: "DEVELOPMENT ONLY. Sample route http://localhost:8080/get -> https://httpbin.org/get with an API key"
+      changes:
+        - sqlFile:
+            path: data/001-sample-route.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+      rollback:
+        - sqlFile:
+            path: rollback/data/001-sample-route.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+
+  - changeSet:
+      id: data-002-placeholder-route
+      author: sbj-gateway
+      context: sample
+      dbms: mysql
+      comment: "DEVELOPMENT ONLY. Route placeholder (posts and comments of jsonplaceholder.typicode.com)"
+      changes:
+        - sqlFile:
+            path: data/002-placeholder-route.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+      rollback:
+        - sqlFile:
+            path: rollback/data/002-placeholder-route.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+
+  - changeSet:
+      id: data-003-dummyjson-route
+      author: sbj-gateway
+      context: sample
+      dbms: mysql
+      comment: "DEVELOPMENT ONLY. Route dummyjson (carts of dummyjson.com) protected with a JWT HS256 development key"
+      changes:
+        - sqlFile:
+            path: data/003-dummyjson-route.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+      rollback:
+        - sqlFile:
+            path: rollback/data/003-dummyjson-route.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+
+  - changeSet:
+      id: data-004-jsonmock-route
+      author: sbj-gateway
+      context: sample
+      dbms: mysql
+      comment: "DEVELOPMENT ONLY. Route jsonmock (countries of jsonmock.hackerrank.com)"
+      changes:
+        - sqlFile:
+            path: data/004-jsonmock-route.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+      rollback:
+        - sqlFile:
+            path: rollback/data/004-jsonmock-route.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+
+  - changeSet:
+      id: data-005-rate-limits
+      author: sbj-gateway
+      context: sample
+      dbms: mysql
+      comment: "DEVELOPMENT ONLY. Request limit of placeholder, dummyjson and jsonmock"
+      changes:
+        - sqlFile:
+            path: data/005-rate-limits.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+      rollback:
+        - sqlFile:
+            path: rollback/data/005-rate-limits.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+
+  - changeSet:
+      id: data-006-jsonmock-target-prefix
+      author: sbj-gateway
+      context: sample
+      dbms: mysql
+      comment: "DEVELOPMENT ONLY. jsonmock is reached as /jsonmock/countries (target prefix /api)"
+      changes:
+        - sqlFile:
+            path: data/006-jsonmock-target-prefix.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+      rollback:
+        - sqlFile:
+            path: rollback/data/006-jsonmock-target-prefix.sql
+            relativeToChangelogFile: true
+            splitStatements: true

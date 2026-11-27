@@ -1,0 +1,196 @@
+@import 'tailwindcss';
+
+/* The "dark" class on <html> switches the theme (see ThemeService). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens. Every colour of the application comes from these variables, so a component
+ * never needs a "dark:" variant: the variables change with the theme.
+ */
+:root {
+  color-scheme: light;
+  --page: #f3f6f9;
+  --surface: #ffffff;
+  --surface-2: #f6f8fb;
+  --surface-3: #eef2f6;
+  --line: #dde4ec;
+  --line-strong: #c3ced9;
+  --fg: #26323f;
+  --muted: #6b7a8c;
+  --primary: #0097d6;
+  --primary-hover: #0084bd;
+  --primary-fg: #ffffff;
+  --primary-soft: #e3f4fb;
+  --ok: #1d9a5f;
+  --warn: #d99a00;
+  --danger: #d23f3f;
+  --danger-soft: #fbe9e9;
+  --shadow: 0 8px 24px rgba(20, 40, 60, 0.14);
+}
+
+.dark {
+  color-scheme: dark;
+  --page: #0e151c;
+  --surface: #151e27;
+  --surface-2: #1a2530;
+  --surface-3: #202d3a;
+  --line: #27343f;
+  --line-strong: #3a4a58;
+  --fg: #e4ebf2;
+  --muted: #8d9eb0;
+  --primary: #2bb4ec;
+  --primary-hover: #55c4f1;
+  --primary-fg: #06202e;
+  --primary-soft: #12303f;
+  --ok: #3cc785;
+  --warn: #f0b429;
+  --danger: #f06a6a;
+  --danger-soft: #3a1d22;
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-fg: var(--primary-fg);
+  --color-primary-soft: var(--primary-soft);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --shadow-pop: var(--shadow);
+  --font-sans: 'Segoe UI', 'Helvetica Neue', Arial, system-ui, sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    background-color: var(--page);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    height: 2.25rem;
+    padding: 0 0.9rem;
+    border-radius: 0.25rem;
+    border: 1px solid transparent;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    transition:
+      background-color 0.12s,
+      border-color 0.12s,
+      color 0.12s;
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background-color: var(--primary);
+    color: var(--primary-fg);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--primary-hover);
+  }
+  .btn-outline {
+    background-color: var(--surface);
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+  .btn-outline:hover:not(:disabled) {
+    background-color: var(--primary-soft);
+  }
+  .btn-ghost {
+    color: var(--muted);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background-color: var(--surface-3);
+    color: var(--fg);
+  }
+  .btn-danger {
+    background-color: var(--danger);
+    color: #fff;
+  }
+  .btn-danger:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+  .btn-icon {
+    height: 2rem;
+    width: 2rem;
+    padding: 0;
+    border-radius: 0.25rem;
+  }
+
+  /* Form controls */
+  .field {
+    width: 100%;
+    height: 2.25rem;
+    padding: 0 0.65rem;
+    border-radius: 0.25rem;
+    border: 1px solid var(--line-strong);
+    background-color: var(--surface);
+    color: var(--fg);
+  }
+  textarea.field {
+    height: auto;
+    min-height: 5rem;
+    padding: 0.5rem 0.65rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8rem;
+  }
+  .field::placeholder {
+    color: var(--muted);
+  }
+  .field:focus {
+    border-color: var(--primary);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--primary-soft);
+  }
+  .field[aria-invalid='true'] {
+    border-color: var(--danger);
+  }
+
+  /* Table */
+  .th {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    font-weight: 500;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .td {
+    padding: 0.7rem 1rem;
+    vertical-align: middle;
+  }
+}

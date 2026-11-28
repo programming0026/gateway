@@ -1,0 +1,28 @@
+name: sbj-gateway-security
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "sbj-gateway-security/**"
+      - ".github/workflows/sbj-gateway-security.yml"
+      - ".github/workflows/maven-project.yml"
+  pull_request:
+    paths:
+      - "sbj-gateway-security/**"
+      - ".github/workflows/sbj-gateway-security.yml"
+      - ".github/workflows/maven-project.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/maven-project.yml
+    with:
+      project: sbj-gateway-security

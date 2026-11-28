@@ -1,0 +1,60 @@
+name: angular-gateway
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "angular-gateway/**"
+      - ".github/workflows/angular-gateway.yml"
+  pull_request:
+    paths:
+      - "angular-gateway/**"
+      - ".github/workflows/angular-gateway.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: angular-gateway
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: angular-gateway/package-lock.json
+
+      - name: Install the dependencies
+        run: npm ci
+
+      - name: Unit tests
+        run: npx ng test --watch=false
+
+      - name: Production build
+        run: npx ng build --configuration production
+
+  docker:
+    name: Docker image builds
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: docker build
+        run: docker build --tag angular-gateway:ci angular-gateway

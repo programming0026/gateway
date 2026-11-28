@@ -1,0 +1,29 @@
+name: sbj-gateway
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "sbj-gateway/**"
+      - ".github/workflows/sbj-gateway.yml"
+      - ".github/workflows/maven-project.yml"
+  pull_request:
+    paths:
+      - "sbj-gateway/**"
+      - ".github/workflows/sbj-gateway.yml"
+      - ".github/workflows/maven-project.yml"
+  workflow_dispatch:
+
+# A new push to the same branch cancels the run that is still going
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/maven-project.yml
+    with:
+      project: sbj-gateway

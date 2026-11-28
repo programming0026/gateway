@@ -1,0 +1,83 @@
+name: sbj-gateway-db
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "sbj-gateway-db/**"
+      - ".github/workflows/sbj-gateway-db.yml"
+  pull_request:
+    paths:
+      - "sbj-gateway-db/**"
+      - ".github/workflows/sbj-gateway-db.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  liquibase:
+    name: Apply, roll back and apply again
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: sbj-gateway-db
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: sbj-gateway-db/pom.xml
+
+      - name: Start MySQL
+        run: |
+          password="$(openssl rand -hex 24)"
+          echo "::add-mask::${password}"
+          echo "MYSQL_ROOT_PASSWORD=${password}" >> "${GITHUB_ENV}"
+          docker run -d --name mysql -p 3306:3306 \
+            -e MYSQL_ROOT_PASSWORD="${password}" -e MYSQL_DATABASE=gateway-db mysql:8.4
+          for _ in $(seq 1 40); do
+            if docker exec mysql mysqladmin ping -h 127.0.0.1 -p"${password}" --silent >/dev/null 2>&1; then
+              # The server restarts once while it initializes: wait for the second start
+              sleep 5
+              docker exec mysql mysqladmin ping -h 127.0.0.1 -p"${password}" --silent && exit 0
+            fi
+            sleep 3
+          done
+          echo "MySQL did not start" >&2
+          docker logs mysql
+          exit 1
+
+      - name: 1. Apply the scripts (tables and sample data)
+        run: mvn -B -ntp liquibase:update -Ddb.contexts=schema,sample
+
+      - name: 2. Nothing is left pending
+        run: |
+          mvn -B -ntp liquibase:status -Ddb.contexts=schema,sample | tee status.log
+          grep -q "is up to date" status.log
+
+      - name: 3. Roll back every change (checks all the rollback scripts)
+        run: |
+          applied="$(docker exec mysql mysql -uroot -p"${MYSQL_ROOT_PASSWORD}" -N -e 'SELECT COUNT(*) FROM DATABASECHANGELOG' gateway-db 2>/dev/null)"
+          echo "Rolling back ${applied} changes"
+          mvn -B -ntp liquibase:rollback -Dliquibase.rollbackCount="${applied}" -Ddb.contexts=schema,sample
+          remaining="$(docker exec mysql mysql -uroot -p"${MYSQL_ROOT_PASSWORD}" -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='gateway-db' AND table_name NOT LIKE 'DATABASECHANGELOG%'" 2>/dev/null)"
+          echo "Tables left after the rollback: ${remaining}"
+          test "${remaining}" = "0"
+
+      - name: 4. Apply the scripts again
+        run: mvn -B -ntp liquibase:update -Ddb.contexts=schema,sample
+
+      - name: MySQL log when something fails
+        if: failure()
+        run: docker logs mysql | tail -50

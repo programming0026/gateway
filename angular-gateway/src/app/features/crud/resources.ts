@@ -1,4 +1,4 @@
-import { SECURITY_API_BASE } from '../../core/constants';
+import { PUBLIC_KEY_PATH, SECURITY_API_BASE } from '../../core/constants';
 import { EMPTY, formatDateTime, toIsoInstant, toLocalInput } from '../../core/format';
 import {
   ApiKey,
@@ -481,6 +481,15 @@ const routeSecurities: ResourceConfig<RouteSecurity> = {
       maxLength: 8192,
       visibleWhen: (value) => usesJwt(value['authMode']),
       placeholder: 'HS256 secret (32+ characters) or RS256 PEM public key',
+      // Creating a configuration with RS256 starts with the public key of the security server, already in the field
+      autoFill: {
+        url: PUBLIC_KEY_PATH,
+        when: (value) => usesJwt(value['authMode']) && value['jwtAlgorithm'] === 'RS256',
+        loadedNote:
+          'Loaded from the security server (/api/security/public-key.pem). Replace it if the tokens come from another issuer.',
+        failedNote:
+          'The public key could not be loaded from the security server: paste it by hand.',
+      },
       placeholderWhen: (value) =>
         value['jwtAlgorithm'] === 'RS256'
           ? '-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----'
@@ -490,7 +499,7 @@ const routeSecurities: ResourceConfig<RouteSecurity> = {
         value['jwtAlgorithm'] === 'RS256'
           ? 'Do not make anything up here: paste the RSA PUBLIC key (PEM, 2048 bits or more) of whoever issues the tokens. ' +
             'For the OAuth clients of this platform it is the one of the security server: /api/security/public-key.pem ' +
-            '(http://localhost:9091 in development). Write only: it is never shown again; when editing, leave it empty to keep the stored key.'
+            'Write only: it is never shown again; when editing, leave it empty to keep the stored key.'
           : 'A secret of your own with at least 32 characters, which you keep: you will sign the tokens with it (page JWT generator). ' +
             'Write only: it is never shown again; when editing, leave it empty to keep the stored key (if the algorithm does not change).',
     },

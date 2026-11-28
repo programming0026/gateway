@@ -4,6 +4,9 @@ export const API_BASE = '/api/admin/gateway';
 /** Base path of the security API (proxied to sbj-gateway-security): OAuth2 clients and their API keys. */
 export const SECURITY_API_BASE = '/api/security';
 
+/** Public key of the security server (RS256, PEM): it is public, so it is requested without credentials. */
+export const PUBLIC_KEY_PATH = `${SECURITY_API_BASE}/public-key.pem`;
+
 /** Browser storage keys. */
 export const STORAGE_KEYS = {
   /** Basic credentials of the administration API (sessionStorage: cleared when the tab is closed). */

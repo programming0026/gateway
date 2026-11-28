@@ -10,6 +10,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
@@ -31,6 +32,7 @@ import {
   publicPath,
   validateEndpoints,
 } from './endpoints';
+import { AutoFillState, INITIAL_AUTO_FILL_STATE, autoFillAction } from './autofill';
 import { FieldDef, FormValue, ResourceConfig } from './resource-config';
 
 /** Create/edit dialog of a resource. Its fields come from the {@link ResourceConfig}. */
@@ -328,6 +330,16 @@ import { FieldDef, FormValue, ResourceConfig } from './resource-config';
             } @else if (hintOf(field)) {
               <p class="text-muted mt-1 text-xs">{{ hintOf(field) }}</p>
             }
+            @if (autoFillNotes()[field.key]; as note) {
+              <p
+                class="mt-1 text-xs"
+                [class.text-primary]="!note.failed"
+                [class.text-danger]="note.failed"
+                role="status"
+              >
+                {{ note.text }}
+              </p>
+            }
           </div>
         }
       </form>
@@ -362,8 +374,15 @@ export class ResourceForm<T extends object> implements OnInit {
   protected readonly error = signal<string | null>(null);
 
   private readonly api = inject(AdminApi);
+  private readonly http = inject(HttpClient);
   private readonly destroyRef = inject(DestroyRef);
   private readonly value = signal<FormValue>({});
+
+  /** What the form remembers of each field that fills itself from a URL. */
+  private readonly autoFillStates = new Map<string, AutoFillState>();
+
+  /** Text under the fields that fill themselves: that it was loaded, or why it was not. */
+  protected readonly autoFillNotes = signal<Record<string, { text: string; failed: boolean }>>({});
 
   protected readonly title = computed(() =>
     this.row() ? `Edit ${this.config().singular}` : `New ${this.config().singular}`,
@@ -404,9 +423,76 @@ export class ResourceForm<T extends object> implements OnInit {
       );
     }
     this.value.set(this.form.getRawValue());
-    this.form.valueChanges
+    this.syncAutoFill();
+    this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.value.set(this.form.getRawValue());
+      this.syncAutoFill();
+    });
+  }
+
+  /**
+   * Fills (or empties) the fields that fill themselves from a URL, when their condition changes. It only
+   * runs when creating: an existing row keeps what it has, and an empty key means "keep the stored one".
+   */
+  private syncAutoFill(): void {
+    if (this.row()) {
+      return;
+    }
+    for (const field of this.config().fields) {
+      const autoFill = field.autoFill;
+      const control: FormControl | undefined = this.form.controls[field.key];
+      if (!autoFill || !control) {
+        continue;
+      }
+      const state = this.autoFillStates.get(field.key) ?? { ...INITIAL_AUTO_FILL_STATE };
+      const nowActive = autoFill.when(this.value());
+      const action = autoFillAction(state, nowActive, String(control.value ?? ''));
+      state.active = nowActive;
+      this.autoFillStates.set(field.key, state);
+      if (action === 'clear') {
+        state.filled = null;
+        control.setValue('');
+        this.setAutoFillNote(field.key, null);
+      } else if (action === 'load') {
+        this.loadAutoFill(field, control, state);
+      } else if (!nowActive) {
+        this.setAutoFillNote(field.key, null);
+      }
+    }
+  }
+
+  private loadAutoFill(field: FieldDef, control: FormControl, state: AutoFillState): void {
+    const autoFill = field.autoFill;
+    if (!autoFill) {
+      return;
+    }
+    this.http
+      .get(autoFill.url, { responseType: 'text' })
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.value.set(this.form.getRawValue()));
+      .subscribe({
+        next: (text) => {
+          const loaded = text.trim();
+          // The user may have written something, or changed the algorithm, while the text was on its way
+          if (loaded && state.active && String(control.value ?? '').trim() === '') {
+            state.filled = loaded;
+            control.setValue(loaded);
+            this.setAutoFillNote(field.key, { text: autoFill.loadedNote, failed: false });
+          }
+        },
+        error: () => this.setAutoFillNote(field.key, { text: autoFill.failedNote, failed: true }),
+      });
+  }
+
+  private setAutoFillNote(key: string, note: { text: string; failed: boolean } | null): void {
+    this.autoFillNotes.update((notes) => {
+      const next = { ...notes };
+      if (note) {
+        next[key] = note;
+      } else {
+        delete next[key];
+      }
+      return next;
+    });
   }
 
   protected submit(): void {

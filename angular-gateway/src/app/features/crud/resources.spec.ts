@@ -786,4 +786,15 @@ describe('OpenAPI import', () => {
     expect(field?.hintWhen?.({ jwtAlgorithm: 'HS256' })).toContain('JWT generator');
     expect(field?.placeholderWhen?.({ jwtAlgorithm: 'HS256' })).toContain('32 characters');
   });
+
+  it('fills the JWT key with the public key of the security server when RS256 is chosen', () => {
+    const autoFill = RESOURCES['route-securities'].fields.find((f) => f.key === 'jwtKey')?.autoFill;
+
+    expect(autoFill?.url).toBe('/api/security/public-key.pem');
+    expect(autoFill?.when({ authMode: 'JWT', jwtAlgorithm: 'RS256' })).toBe(true);
+    expect(autoFill?.when({ authMode: 'API_KEY_OR_JWT', jwtAlgorithm: 'RS256' })).toBe(true);
+    // A secret is not a public key: nothing is loaded for HS256, nor when the route does not use JWT
+    expect(autoFill?.when({ authMode: 'JWT', jwtAlgorithm: 'HS256' })).toBe(false);
+    expect(autoFill?.when({ authMode: 'API_KEY', jwtAlgorithm: 'RS256' })).toBe(false);
+  });
 });

@@ -156,7 +156,8 @@ and **Required headers** are in their own pages.
 - **HS256:** a secret **of your own**, at least 32 characters, that you keep: you sign the tokens with it.
 - **RS256:** never a key you make up. It is the RSA **public** key (PEM, `-----BEGIN PUBLIC KEY-----`, 2048 bits or
   more) of whoever issues the tokens. For the tokens of the OAuth clients of this platform it is the one of the
-  security server, which you download from **http://localhost:9091/api/security/public-key.pem** and paste as it is.
+  security server (**http://localhost:9091/api/security/public-key.pem**): when you create a configuration and choose
+  RS256, the form loads it for you into the field. Replace it if the tokens come from another issuer.
 
 The key is stored encrypted and is never shown again.
 

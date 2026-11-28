@@ -225,4 +225,20 @@ describe('AuthService', () => {
     expect(restored.securityConnected()).toBe(true);
     expect(restored.authorizationHeader('security')).toBe('Basic c2VjdXJpdHk=');
   });
+
+  it('asks for the public key of the security server without credentials, and a failure does not disconnect', () => {
+    signIn();
+    expect(auth.securityConnected()).toBe(true);
+
+    TestBed.inject(HttpClient)
+      .get(`${SECURITY_API_BASE}/public-key.pem`, { responseType: 'text' })
+      .subscribe({ error: () => undefined });
+    const request = http.expectOne(`${SECURITY_API_BASE}/public-key.pem`);
+    expect(request.request.headers.has('Authorization')).toBe(false);
+    request.flush('nope', { status: 401, statusText: 'Unauthorized' });
+
+    // It is public: even if it failed, the stored credentials are not touched
+    expect(auth.securityConnected()).toBe(true);
+    expect(auth.isAuthenticated()).toBe(true);
+  });
 });

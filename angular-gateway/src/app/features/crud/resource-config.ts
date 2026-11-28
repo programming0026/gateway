@@ -35,6 +35,18 @@ export interface DetailLine {
   extra?: string;
 }
 
+/** A field that fills itself with the text a public URL answers (e.g. the public key of the security server). */
+export interface AutoFillDef {
+  /** Where the text comes from: a GET that answers plain text. */
+  url: string;
+  /** The field is filled when this becomes true, only when creating and only if the field is empty. */
+  when: (value: FormValue) => boolean;
+  /** Text shown under the field once it was filled. */
+  loadedNote: string;
+  /** Text shown under the field when the text could not be loaded. */
+  failedNote: string;
+}
+
 /** One field of the create/edit form of a resource. */
 export interface FieldDef {
   key: string;
@@ -49,6 +61,8 @@ export interface FieldDef {
   placeholderWhen?: (value: FormValue) => string | undefined;
   /** Help text that depends on the rest of the form (it wins over `hint`). */
   hintWhen?: (value: FormValue) => string | undefined;
+  /** The field fills itself from a URL (create only). */
+  autoFill?: AutoFillDef;
   /** The field is only shown (and validated) while this returns true. */
   visibleWhen?: (value: FormValue) => boolean;
   /** The field is only shown when creating. */

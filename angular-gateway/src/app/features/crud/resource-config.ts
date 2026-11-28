@@ -45,6 +45,10 @@ export interface FieldDef {
   hint?: string;
   /** Options of a `select` field. */
   options?: SelectOption[];
+  /** Example text of the empty field that depends on the rest of the form (it wins over `placeholder`). */
+  placeholderWhen?: (value: FormValue) => string | undefined;
+  /** Help text that depends on the rest of the form (it wins over `hint`). */
+  hintWhen?: (value: FormValue) => string | undefined;
   /** The field is only shown (and validated) while this returns true. */
   visibleWhen?: (value: FormValue) => boolean;
   /** The field is only shown when creating. */

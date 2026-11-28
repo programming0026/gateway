@@ -19,6 +19,8 @@ services:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in the .env file of the root folder (copy .env.example)}
       ADMIN_USER: ${ADMIN_USER:-admin}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in the .env file of the root folder (copy .env.example)}
+      # Encrypts the JWT keys before they are stored in route_security (the gateway needs the same password)
+      JWT_KEY_ENCRYPTION_PASSWORD: ${JWT_KEY_ENCRYPTION_PASSWORD:?Set JWT_KEY_ENCRYPTION_PASSWORD in the .env file of the root folder (copy .env.example)}
       GATEWAY_REFRESH_URL: http://sbj-gateway:8081/actuator/gateway/refresh
       # Development: the OpenAPI import may download documents from the other containers (private addresses)
       ADMIN_OPENAPI_ALLOW_PRIVATE_HOSTS: ${ADMIN_OPENAPI_ALLOW_PRIVATE_HOSTS:-true}

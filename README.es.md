@@ -46,6 +46,7 @@ Los archivos docker compose **no traen contraseñas propias**: todos leen el arc
 | `ADMIN_USER`, `ADMIN_PASSWORD` | El primer administrador de la consola (solo se crea mientras no hay usuarios) |
 | `ADMIN_OPENAPI_ALLOW_PRIVATE_HOSTS` | `true` deja que el import de OpenAPI lea direcciones privadas (desarrollo); usa `false` en otros lugares |
 | `SIGNING_KEY_PASSWORD` | Cifra la llave que firma los tokens. **No la cambies después del primer arranque** |
+| `JWT_KEY_ENCRYPTION_PASSWORD` | Cifra las llaves JWT guardadas en la base de datos (secretos HS256 y llaves públicas RS256, AES-256-GCM); la API de administración cifra y el gateway descifra, así que los dos reciben el mismo valor. **No la cambies después de guardar llaves**: no se podrían leer y habría que escribirlas de nuevo |
 | `SECURITY_ISSUER` | URL pública del servidor de seguridad (el claim `iss` de sus tokens) |
 | `DB_HOST`, `DB_NAME`, `DB_USER`, `GATEWAY_NETWORK` | Opcionales, con valor por defecto (ver `.env.example`) |
 

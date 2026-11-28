@@ -3,7 +3,7 @@
 # covers the whole folder (sbj-gateway, sbj-admin-gateway, sbj-gateway-security,
 # sbj-gateway-db and angular-gateway).
 # ---------------------------------------------------------------------------
-
+CLAUDE.md
 # --- Secrets and local settings: never commit them -------------------------
 # Docker compose reads these to override the development defaults
 .env
@@ -82,5 +82,3 @@ test-results/
 *.tmp
 *.bak
 *.swp
-
-start-all.sh

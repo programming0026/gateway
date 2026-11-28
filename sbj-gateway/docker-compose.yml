@@ -48,6 +48,8 @@ services:
       SPRING_R2DBC_URL: r2dbc:mysql://mysql:3306/gateway-db
       SPRING_R2DBC_USERNAME: root
       SPRING_R2DBC_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in the .env file of the root folder (copy .env.example)}
+      # Decrypts the JWT keys of route_security (the admin API encrypts them with the same password)
+      JWT_KEY_ENCRYPTION_PASSWORD: ${JWT_KEY_ENCRYPTION_PASSWORD:?Set JWT_KEY_ENCRYPTION_PASSWORD in the .env file of the root folder (copy .env.example)}
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PORT: 6379
     ports:

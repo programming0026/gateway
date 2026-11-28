@@ -17,6 +17,7 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.http.HttpStatus;
 
 import com.juniverse.admin.gateway.dto.RouteSecurityDto;
@@ -41,11 +42,14 @@ public class RouteSecurityServiceImplTest {
 
 	private RouteSecurityServiceImpl service;
 
+	private SecretCipher cipher;
+
 	@BeforeEach
 	public void setUp() {
 		repository = mock(RouteSecurityRepository.class);
 		routeReferenceService = mock(RouteReferenceService.class);
-		service = new RouteSecurityServiceImpl(repository, routeReferenceService);
+		cipher = new AesGcmSecretCipher("test-password-of-the-keys");
+		service = new RouteSecurityServiceImpl(repository, routeReferenceService, cipher);
 		when(repository.save(any(RouteSecurity.class))).thenAnswer(invocation -> {
 			RouteSecurity security = invocation.getArgument(0);
 			if (security.getId() == null) {
@@ -120,9 +124,12 @@ public class RouteSecurityServiceImplTest {
 	@Test
 	public void jwtModeRejectsAnInvalidKey() {
 		assertBadRequest(() -> service.create(request(AuthMode.JWT, JwtAlgorithm.HS256, "short")),
-				Constants.JWT_KEY_INVALID_MESSAGE);
+				Constants.JWT_HS256_KEY_INVALID_MESSAGE);
+		// A secret made up for RS256 gets the message that explains what RS256 needs, not the HS256 one
 		assertBadRequest(() -> service.create(request(AuthMode.JWT, JwtAlgorithm.RS256, "not a key")),
-				Constants.JWT_KEY_INVALID_MESSAGE);
+				Constants.JWT_RS256_KEY_INVALID_MESSAGE);
+		assertBadRequest(() -> service.create(request(AuthMode.JWT, JwtAlgorithm.RS256, SECRET)),
+				Constants.JWT_RS256_KEY_INVALID_MESSAGE);
 	}
 
 	@Test
@@ -154,7 +161,8 @@ public class RouteSecurityServiceImplTest {
 
 		service.update(5L, request(AuthMode.JWT, JwtAlgorithm.HS256, newSecret));
 
-		assertEquals(newSecret, security.getJwtKey());
+		assertTrue(cipher.isEncrypted(security.getJwtKey()));
+		assertEquals(newSecret, cipher.decrypt(security.getJwtKey()));
 	}
 
 	@Test
@@ -194,6 +202,36 @@ public class RouteSecurityServiceImplTest {
 		when(repository.findById(99L)).thenReturn(Optional.empty());
 
 		assertEquals(HttpStatus.NOT_FOUND, assertThrows(ServicioException.class, () -> service.findById(99L)).getStatus());
+	}
+
+
+	@Test
+	public void theKeyIsStoredEncryptedNeverInPlainText() {
+		service.create(request(AuthMode.JWT, JwtAlgorithm.HS256, SECRET));
+
+		ArgumentCaptor<RouteSecurity> captor = ArgumentCaptor.forClass(RouteSecurity.class);
+		verify(repository).save(captor.capture());
+		String stored = captor.getValue().getJwtKey();
+		assertTrue(stored.startsWith("enc:v1:"));
+		assertFalse(stored.contains(SECRET));
+		assertEquals(SECRET, cipher.decrypt(stored));
+	}
+
+	@Test
+	public void theStoredKeyIsKeptAsItIsWhenTheRequestHasNone() {
+		RouteSecurity existing = new RouteSecurity();
+		existing.setId(5L);
+		existing.setRouteName("a");
+		existing.setAuthMode(AuthMode.JWT);
+		existing.setJwtAlgorithm(JwtAlgorithm.HS256);
+		String encrypted = cipher.encrypt(SECRET);
+		existing.setJwtKey(encrypted);
+		when(repository.findById(5L)).thenReturn(Optional.of(existing));
+
+		RouteSecurityDto updated = service.update(5L, request(AuthMode.JWT, JwtAlgorithm.HS256, null));
+
+		assertEquals(encrypted, existing.getJwtKey());
+		assertTrue(updated.jwtKeyConfigured());
 	}
 
 }

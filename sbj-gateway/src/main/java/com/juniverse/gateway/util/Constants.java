@@ -165,6 +165,47 @@ public final class Constants {
 	/** Order of the global exception handler: it must run before the default Spring one (-1). */
 	public static final int EXCEPTION_HANDLER_ORDER = -2;
 
+	/** Prefix of a stored secret that is encrypted (version 1 of the format). */
+	public static final String ENCRYPTED_SECRET_PREFIX = "enc:v1:";
+
+	/** Transformation used to encrypt the secrets: AES with GCM, which also detects changes. */
+	public static final String SECRET_CIPHER_TRANSFORMATION = "AES/GCM/NoPadding";
+
+	/** Algorithm of the encryption key. */
+	public static final String SECRET_KEY_ALGORITHM = "AES";
+
+	/** Function that turns the password into the key. */
+	public static final String SECRET_KEY_DERIVATION = "PBKDF2WithHmacSHA256";
+
+	/** Rounds of the key derivation. */
+	public static final int SECRET_KEY_ITERATIONS = 120_000;
+
+	/** Size of the encryption key in bits. */
+	public static final int SECRET_KEY_BITS = 256;
+
+	/**
+	 * Salt of the key derivation. It is a public label that separates this use of the password from any other:
+	 * what protects the secrets is the password, which is not stored.
+	 */
+	public static final String SECRET_KEY_SALT = "sbj-gateway/route-security/jwt-key/v1";
+
+	/** Bytes of the random initialization vector of every encryption. */
+	public static final int SECRET_IV_BYTES = 12;
+
+	/** Bits of the authentication tag. */
+	public static final int SECRET_TAG_BITS = 128;
+
+	/** Message: the password that encrypts the JWT keys is missing. */
+	public static final String JWT_KEY_PASSWORD_MISSING_MESSAGE =
+			"The password that encrypts the JWT keys is not configured: set JWT_KEY_ENCRYPTION_PASSWORD";
+
+	/** Message: a secret could not be encrypted. */
+	public static final String SECRET_CANNOT_BE_ENCRYPTED_MESSAGE = "The secret could not be encrypted";
+
+	/** Message: a stored secret could not be decrypted. */
+	public static final String SECRET_CANNOT_BE_DECRYPTED_MESSAGE =
+			"A stored secret could not be decrypted: JWT_KEY_ENCRYPTION_PASSWORD is not the one it was encrypted with";
+
 	/**
 	 * Instantiates a new constants class. Not intended to be instantiated.
 	 */

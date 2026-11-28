@@ -773,4 +773,17 @@ describe('OpenAPI import', () => {
       expect(other.importOpenApi).toBeFalsy();
     }
   });
+
+  it('explains the JWT key according to the algorithm', () => {
+    const field = RESOURCES['route-securities'].fields.find((f) => f.key === 'jwtKey');
+
+    // RS256 does not take a secret that the user makes up: it needs the public key of the issuer
+    expect(field?.hintWhen?.({ jwtAlgorithm: 'RS256' })).toContain('PUBLIC key');
+    expect(field?.hintWhen?.({ jwtAlgorithm: 'RS256' })).toContain('public-key.pem');
+    expect(field?.placeholderWhen?.({ jwtAlgorithm: 'RS256' })).toContain('BEGIN PUBLIC KEY');
+    // HS256 does: a secret of your own
+    expect(field?.hintWhen?.({ jwtAlgorithm: 'HS256' })).toContain('at least 32 characters');
+    expect(field?.hintWhen?.({ jwtAlgorithm: 'HS256' })).toContain('JWT generator');
+    expect(field?.placeholderWhen?.({ jwtAlgorithm: 'HS256' })).toContain('32 characters');
+  });
 });

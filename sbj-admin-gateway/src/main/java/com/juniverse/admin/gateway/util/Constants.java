@@ -166,9 +166,14 @@ public final class Constants {
 	public static final String JWT_SETTINGS_REQUIRED_MESSAGE =
 			"A JWT algorithm and key are required for the JWT authentication modes";
 
-	/** Message: the JWT key is not valid. */
-	public static final String JWT_KEY_INVALID_MESSAGE = "The JWT key is not valid for the selected algorithm "
-			+ "(HS256: at least 32 characters; RS256: a PEM encoded RSA public key of at least 2048 bits)";
+	/** Message: the HS256 secret is not valid. */
+	public static final String JWT_HS256_KEY_INVALID_MESSAGE =
+			"The HS256 key must be a secret of your own with at least 32 characters";
+
+	/** Message: the RS256 key is not valid. */
+	public static final String JWT_RS256_KEY_INVALID_MESSAGE = "The RS256 key must be the RSA PUBLIC key of whoever "
+			+ "issues the tokens, in PEM format (-----BEGIN PUBLIC KEY-----) and of at least 2048 bits. "
+			+ "A secret that you make up only works with HS256";
 
 	/** Message: the request body cannot be read. */
 	public static final String MALFORMED_BODY_MESSAGE = "The request body is missing or malformed";
@@ -244,6 +249,47 @@ public final class Constants {
 	/** Message format: too many failed attempts, with the minutes left. */
 	public static final String LOCKED_MESSAGE_FORMAT =
 			"Too many failed attempts. Try again in %d minute(s)";
+
+	/** Prefix of a stored secret that is encrypted (version 1 of the format). */
+	public static final String ENCRYPTED_SECRET_PREFIX = "enc:v1:";
+
+	/** Transformation used to encrypt the secrets: AES with GCM, which also detects changes. */
+	public static final String SECRET_CIPHER_TRANSFORMATION = "AES/GCM/NoPadding";
+
+	/** Algorithm of the encryption key. */
+	public static final String SECRET_KEY_ALGORITHM = "AES";
+
+	/** Function that turns the password into the key. */
+	public static final String SECRET_KEY_DERIVATION = "PBKDF2WithHmacSHA256";
+
+	/** Rounds of the key derivation. */
+	public static final int SECRET_KEY_ITERATIONS = 120_000;
+
+	/** Size of the encryption key in bits. */
+	public static final int SECRET_KEY_BITS = 256;
+
+	/**
+	 * Salt of the key derivation. It is a public label that separates this use of the password from any other:
+	 * what protects the secrets is the password, which is not stored.
+	 */
+	public static final String SECRET_KEY_SALT = "sbj-gateway/route-security/jwt-key/v1";
+
+	/** Bytes of the random initialization vector of every encryption. */
+	public static final int SECRET_IV_BYTES = 12;
+
+	/** Bits of the authentication tag. */
+	public static final int SECRET_TAG_BITS = 128;
+
+	/** Message: the password that encrypts the JWT keys is missing. */
+	public static final String JWT_KEY_PASSWORD_MISSING_MESSAGE =
+			"The password that encrypts the JWT keys is not configured: set JWT_KEY_ENCRYPTION_PASSWORD";
+
+	/** Message: a secret could not be encrypted. */
+	public static final String SECRET_CANNOT_BE_ENCRYPTED_MESSAGE = "The secret could not be encrypted";
+
+	/** Message: a stored secret could not be decrypted. */
+	public static final String SECRET_CANNOT_BE_DECRYPTED_MESSAGE =
+			"A stored secret could not be decrypted: JWT_KEY_ENCRYPTION_PASSWORD is not the one it was encrypted with";
 
 	/** Message: the new password is the current one. */
 	public static final String SAME_PASSWORD_MESSAGE = "The new password must be different from the current one";

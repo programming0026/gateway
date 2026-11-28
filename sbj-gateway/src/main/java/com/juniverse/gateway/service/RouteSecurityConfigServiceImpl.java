@@ -39,10 +39,11 @@ public class RouteSecurityConfigServiceImpl implements RouteSecurityConfigServic
 	 * Instantiates a new route security config service.
 	 *
 	 * @param routeSecurityRepository the route security repository
+	 * @param secretCipher            decrypts the JWT keys, which are stored encrypted
 	 * @param defaultAuthMode         the authentication mode of routes without configuration
 	 * @param cacheSeconds            the seconds the snapshot is cached
 	 */
-	public RouteSecurityConfigServiceImpl(RouteSecurityRepository routeSecurityRepository,
+	public RouteSecurityConfigServiceImpl(RouteSecurityRepository routeSecurityRepository, SecretCipher secretCipher,
 			@Value("${gateway.security.default-auth-mode:NONE}") AuthMode defaultAuthMode,
 			@Value("${gateway.security.config-cache-seconds:30}") long cacheSeconds) {
 		this.defaultConfig = new RouteSecurityConfigDto(defaultAuthMode, null, null);
@@ -50,7 +51,7 @@ public class RouteSecurityConfigServiceImpl implements RouteSecurityConfigServic
 				.filter(this::isValid)
 				.collectMap(RouteSecurity::getRouteName,
 						security -> new RouteSecurityConfigDto(security.getAuthMode(), security.getJwtAlgorithm(),
-								security.getJwtKey())),
+								decryptKey(security, secretCipher))),
 				cacheSeconds);
 		this.snapshot = cache.get();
 	}
@@ -64,6 +65,25 @@ public class RouteSecurityConfigServiceImpl implements RouteSecurityConfigServic
 	@Override
 	public Mono<RouteSecurityConfigDto> findByRoute(String routeName) {
 		return snapshot.map(configs -> configs.getOrDefault(routeName, defaultConfig));
+	}
+
+	/**
+	 * Gives the JWT key of a stored configuration in plain text. A key that cannot be decrypted (another
+	 * password, or the text was changed) is treated as missing: that route answers 500 and the others are not
+	 * affected, so nobody gets in with a key that cannot be checked. The secret is never logged.
+	 *
+	 * @param security     the stored configuration
+	 * @param secretCipher the cipher
+	 * @return the key, or {@code null} if there is none or it cannot be decrypted
+	 */
+	private String decryptKey(RouteSecurity security, SecretCipher secretCipher) {
+		try {
+			return secretCipher.decrypt(security.getJwtKey());
+		} catch (IllegalStateException e) {
+			log.error("The JWT key of the route '{}' cannot be decrypted: check JWT_KEY_ENCRYPTION_PASSWORD",
+					security.getRouteName());
+			return null;
+		}
 	}
 
 	/**

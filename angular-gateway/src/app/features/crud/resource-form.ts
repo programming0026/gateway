@@ -108,7 +108,7 @@ import { FieldDef, FormValue, ResourceConfig } from './resource-config';
                     rows="4"
                     [id]="'field-' + field.key"
                     [formControlName]="field.key"
-                    [attr.placeholder]="field.placeholder"
+                    [attr.placeholder]="placeholderOf(field)"
                     [attr.aria-invalid]="invalid(field)"
                     spellcheck="false"
                     autocomplete="off"
@@ -314,7 +314,7 @@ import { FieldDef, FormValue, ResourceConfig } from './resource-config';
                     type="text"
                     [id]="'field-' + field.key"
                     [formControlName]="field.key"
-                    [attr.placeholder]="field.placeholder"
+                    [attr.placeholder]="placeholderOf(field)"
                     [attr.maxlength]="field.maxLength"
                     [attr.aria-invalid]="invalid(field)"
                     autocomplete="off"
@@ -325,8 +325,8 @@ import { FieldDef, FormValue, ResourceConfig } from './resource-config';
 
             @if (invalid(field)) {
               <p class="text-danger mt-1 text-xs" role="alert">{{ errorOf(field) }}</p>
-            } @else if (field.hint) {
-              <p class="text-muted mt-1 text-xs">{{ field.hint }}</p>
+            } @else if (hintOf(field)) {
+              <p class="text-muted mt-1 text-xs">{{ hintOf(field) }}</p>
             }
           </div>
         }
@@ -439,6 +439,16 @@ export class ResourceForm<T extends object> implements OnInit {
   protected invalid(field: FieldDef): boolean {
     const control: AbstractControl | undefined = this.form.controls[field.key];
     return !!control && control.invalid && (control.touched || control.dirty);
+  }
+
+  /** Example text of a field: the one that depends on the current form, else the fixed one. */
+  protected placeholderOf(field: FieldDef): string | undefined {
+    return field.placeholderWhen?.(this.value()) ?? field.placeholder;
+  }
+
+  /** Help text of a field: the one that depends on the current form, else the fixed one. */
+  protected hintOf(field: FieldDef): string | undefined {
+    return field.hintWhen?.(this.value()) ?? field.hint;
   }
 
   protected errorOf(field: FieldDef): string {

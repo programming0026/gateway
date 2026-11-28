@@ -46,6 +46,7 @@ in `.gitignore`.
 | `ADMIN_USER`, `ADMIN_PASSWORD` | The first administrator of the console (only created while there are no users) |
 | `ADMIN_OPENAPI_ALLOW_PRIVATE_HOSTS` | `true` lets the OpenAPI import read private addresses (development); use `false` elsewhere |
 | `SIGNING_KEY_PASSWORD` | Encrypts the key that signs the tokens. **Do not change it after the first start** |
+| `JWT_KEY_ENCRYPTION_PASSWORD` | Encrypts the JWT keys saved in the database (HS256 secrets and RS256 public keys, AES-256-GCM); the admin API encrypts and the gateway decrypts, so both get the same value. **Do not change it after saving keys**: they could not be read and would have to be entered again |
 | `SECURITY_ISSUER` | Public URL of the security server (the `iss` claim of its tokens) |
 | `DB_HOST`, `DB_NAME`, `DB_USER`, `GATEWAY_NETWORK` | Optional, with a default (see `.env.example`) |
 

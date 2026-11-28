@@ -101,6 +101,8 @@ Para recrear la base de datos desde cero: `docker compose down -v`. El compose n
 
 Propiedades del rate limiter: `gateway.rate-limit.default-replenish-rate` (por defecto 10 peticiones/segundo), `gateway.rate-limit.default-burst-capacity` (por defecto 20) y `gateway.rate-limit.config-cache-seconds` (por defecto 30; tiempo que se cachea la tabla `rate_limit`, así los cambios de admin-gateway aplican sin reiniciar).
 
+Las llaves JWT de `route_security.jwt_key` se guardan **cifradas** (`enc:v1:...`, AES-256-GCM) por sbj-admin-gateway; el gateway las descifra con la contraseña `JWT_KEY_ENCRYPTION_PASSWORD` (`gateway.security.jwt-key-encryption-password`), que debe ser la misma, y no arranca sin ella. Una llave que una versión anterior guardó en texto plano se sigue leyendo tal cual.
+
 Propiedades de seguridad: `gateway.security.default-auth-mode` (`NONE` o `API_KEY`; modo de las rutas sin fila en `route_security`, por defecto `NONE`), `gateway.security.config-cache-seconds` (por defecto 30) y `gateway.security.jwt-clock-skew-seconds` (tolerancia para `exp`/`nbf`, por defecto 30).
 
 Las reglas CIDR y de headers se cachean como las demás tablas: `gateway.ip-range.cache-seconds` y `gateway.header-validation.cache-seconds` (ambas por defecto 30, así que un cambio puede tardar ese tiempo en aplicar).

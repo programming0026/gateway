@@ -101,6 +101,8 @@ To recreate the database from scratch: `docker compose down -v`. The compose fil
 
 Rate limit properties: `gateway.rate-limit.default-replenish-rate` (default 10 requests/second), `gateway.rate-limit.default-burst-capacity` (default 20) and `gateway.rate-limit.config-cache-seconds` (default 30; how long the `rate_limit` table is cached, so changes made by admin-gateway apply without restarting).
 
+The JWT keys of `route_security.jwt_key` are stored **encrypted** (`enc:v1:...`, AES-256-GCM) by sbj-admin-gateway; the gateway decrypts them with the password `JWT_KEY_ENCRYPTION_PASSWORD` (`gateway.security.jwt-key-encryption-password`), which must be the same one, and it does not start without it. A key saved in plain text by an older version is still read as it is.
+
 Security properties: `gateway.security.default-auth-mode` (`NONE` or `API_KEY`; mode of routes with no `route_security` row, default `NONE`), `gateway.security.config-cache-seconds` (default 30) and `gateway.security.jwt-clock-skew-seconds` (tolerance for `exp`/`nbf`, default 30).
 
 CIDR and header rules are cached like the other tables: `gateway.ip-range.cache-seconds` and `gateway.header-validation.cache-seconds` (both default 30, so a change can take that long to apply).

@@ -7,7 +7,7 @@
 # --- Secrets and local settings: never commit them -------------------------
 # Docker compose reads these to override the development defaults
 .env
-.env.example
+!.env.example
 .env.*
 *.pem
 *.key
@@ -82,5 +82,3 @@ test-results/
 *.tmp
 *.bak
 *.swp
-
-start-all.sh

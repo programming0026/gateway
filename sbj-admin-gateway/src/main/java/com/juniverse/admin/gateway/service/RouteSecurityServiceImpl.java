@@ -42,6 +42,9 @@ public class RouteSecurityServiceImpl implements RouteSecurityService {
 	/** The route reference service. */
 	private final RouteReferenceService routeReferenceService;
 
+	/** Encrypts the JWT keys before they are stored. */
+	private final SecretCipher secretCipher;
+
 	/**
 	 * Finds a page of route security configurations.
 	 *
@@ -177,9 +180,11 @@ public class RouteSecurityServiceImpl implements RouteSecurityService {
 			}
 			key = security.getJwtKey();
 		} else if (!JwtKeyUtils.isValid(algorithm, request.jwtKey())) {
-			throw ServicioException.badRequest(Constants.JWT_KEY_INVALID_MESSAGE);
+			throw ServicioException.badRequest(algorithm == JwtAlgorithm.RS256 ? Constants.JWT_RS256_KEY_INVALID_MESSAGE
+					: Constants.JWT_HS256_KEY_INVALID_MESSAGE);
 		} else {
-			key = request.jwtKey();
+			// What is stored is the encrypted key: nobody who reads the database can use it
+			key = secretCipher.encrypt(request.jwtKey());
 		}
 		security.setJwtAlgorithm(algorithm);
 		security.setJwtKey(key);

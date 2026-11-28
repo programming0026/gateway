@@ -148,8 +148,17 @@ A route without protection is open.
 | JWT, RS256 | `Authorization: Bearer <token>` | An **OAuth client** asks the security server (`POST :9091/oauth2/token`, `client_credentials`) |
 | API key or JWT | either of the two above | Any of the credentials above works |
 
-and set its limits in **Rate limits** (per IP, per key or user, daily and monthly quotas). **CORS**, **IP rules**
+Set its limits in **Rate limits** (per IP, per key or user, daily and monthly quotas). **CORS**, **IP rules**
 and **Required headers** are in their own pages.
+
+**The key of a JWT route depends on the algorithm** (page **Security**, field *JWT key*):
+
+- **HS256:** a secret **of your own**, at least 32 characters, that you keep: you sign the tokens with it.
+- **RS256:** never a key you make up. It is the RSA **public** key (PEM, `-----BEGIN PUBLIC KEY-----`, 2048 bits or
+  more) of whoever issues the tokens. For the tokens of the OAuth clients of this platform it is the one of the
+  security server, which you download from **http://localhost:9091/api/security/public-key.pem** and paste as it is.
+
+The key is stored encrypted and is never shown again.
 
 ## Users of the console
 

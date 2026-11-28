@@ -148,8 +148,17 @@ Una ruta sin protección está abierta.
 | JWT, RS256 | `Authorization: Bearer <token>` | Un **cliente OAuth** lo pide al servidor de seguridad (`POST :9091/oauth2/token`, `client_credentials`) |
 | API key o JWT | cualquiera de los dos anteriores | Sirve cualquiera de las credenciales anteriores |
 
-y define sus límites en **Rate limits** (por IP, por llave o usuario, cuotas diaria y mensual). **CORS**,
+Define sus límites en **Rate limits** (por IP, por llave o usuario, cuotas diaria y mensual). **CORS**,
 **IP rules** y **Required headers** están en sus propias páginas.
+
+**La llave de una ruta JWT depende del algoritmo** (página **Security**, campo *JWT key*):
+
+- **HS256:** un secreto **propio**, de al menos 32 caracteres, que tú guardas: con él firmas los tokens.
+- **RS256:** nunca una clave que inventes. Es la llave **pública** RSA (PEM, `-----BEGIN PUBLIC KEY-----`, de 2048
+  bits o más) de quien emite los tokens. Para los tokens de los clientes OAuth de esta plataforma es la del servidor
+  de seguridad, que se descarga de **http://localhost:9091/api/security/public-key.pem** y se pega tal cual.
+
+La llave se guarda cifrada y no se vuelve a mostrar.
 
 ## Usuarios de la consola
 

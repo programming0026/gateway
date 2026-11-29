@@ -34,6 +34,29 @@ la API de administración, el servidor de seguridad y la consola, y espera a que
 | API de administración | http://localhost:9090/swagger-ui.html | Swagger |
 | Servidor de seguridad | http://localhost:9091/swagger-ui.html | clientes OAuth2 y API keys, Swagger |
 
+## Arrancarla con docker compose
+
+También hay un solo `docker-compose.yml` en esta carpeta que levanta **todo** (MySQL, Redis, los scripts de base de
+datos con Liquibase, el gateway, la API de administración, el servidor de seguridad y la consola). Lee por sí mismo
+el `.env` de esta carpeta:
+
+```bash
+docker compose up -d --build                                       # arranca todo
+LIQUIBASE_CONTEXTS=schema,sample docker compose up -d --build      # ...y carga los datos de ejemplo de desarrollo
+docker compose ps                                                  # qué está corriendo
+docker compose logs -f sbj-admin-gateway                           # el log de un servicio
+docker compose down                                                # detiene y elimina los contenedores (los datos se conservan)
+```
+
+Compose espera a que cada paso esté sano (MySQL y Redis, luego termina Liquibase, luego los servicios, luego la
+consola), así que un solo comando basta. Las URLs son las mismas de arriba.
+
+Usa **una** sola forma de arrancar la plataforma, `./start-all.sh` o `docker compose`, no las dos a la vez: usan los
+mismos nombres de contenedor, puertos y datos. Comparten la red y los volúmenes de datos, así que puedes pasar de
+una a otra sin perder los datos, después de eliminar los contenedores de la primera (`docker compose down`, o
+`docker rm -f sbj-gateway-mysql sbj-gateway-redis sbj-gateway-db sbj-gateway sbj-admin-gateway sbj-gateway-security angular-gateway`).
+`docker compose down -v` **también borra los datos**.
+
 ## Configuración (`.env`)
 
 Los archivos docker compose **no traen contraseñas propias**: todos leen el archivo `.env` de esta carpeta, y

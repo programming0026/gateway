@@ -34,6 +34,29 @@ administration API, the security server and the console, and waits until all of 
 | Administration API | http://localhost:9090/swagger-ui.html | Swagger |
 | Security server | http://localhost:9091/swagger-ui.html | OAuth2 clients and API keys, Swagger |
 
+## Start it with docker compose
+
+There is also one `docker-compose.yml` in this folder that starts **everything** (MySQL, Redis, the database scripts
+with Liquibase, the gateway, the admin API, the security server and the console). It reads the `.env` of this folder by
+itself:
+
+```bash
+docker compose up -d --build                                       # start everything
+LIQUIBASE_CONTEXTS=schema,sample docker compose up -d --build      # ...and load the development sample data
+docker compose ps                                                  # what is running
+docker compose logs -f sbj-admin-gateway                           # the log of one service
+docker compose down                                                # stop and remove the containers (the data is kept)
+```
+
+Compose waits for each step to be healthy (MySQL and Redis, then Liquibase finishes, then the services, then the
+console), so one command is enough. The URLs are the same ones as above.
+
+Use **one** way to start the platform, `./start-all.sh` or `docker compose`, not both at the same time: they use the
+same container names, ports and data. They share the network and the data volumes, so you can switch from one to the
+other without losing the data, after removing the containers of the first one (`docker compose down`, or
+`docker rm -f sbj-gateway-mysql sbj-gateway-redis sbj-gateway-db sbj-gateway sbj-admin-gateway sbj-gateway-security angular-gateway`).
+`docker compose down -v` also **deletes the data**.
+
 ## Settings (`.env`)
 
 The docker compose files have **no passwords of their own**: they all read the `.env` file of this folder, and
